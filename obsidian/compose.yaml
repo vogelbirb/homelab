@@ -1,0 +1,42 @@
+services:
+  obsidian:
+    image: linuxserver/obsidian:1.15.0
+    container_name: obsidian
+    networks:
+      - web-net
+    environment:
+      - PUID=1000
+      - PGID=1000
+    volumes:
+      - notes-sync:/config
+    devices:
+      - /dev/dri:/dev/dri
+    # ports:
+    #   - 3000:3000
+    #   - 3001:3001
+    shm_size: "1gb"
+    restart: unless-stopped
+  syncthing:
+    image: syncthing/syncthing:2
+    container_name: syncthing
+    hostname: my-syncthing
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - STGUIADDRESS=
+    volumes:
+      - notes-sync:/var/syncthing
+    network_mode: host
+    restart: unless-stopped
+    healthcheck:
+      test: curl -fkLsS -m 2 127.0.0.1:8384/rest/noauth/health | grep -o --color=never OK || exit 1
+      interval: 1m
+      timeout: 10s
+      retries: 3
+
+volumes:
+  notes-sync:
+
+networks:
+  web-net:
+    external: true

@@ -1,10 +1,9 @@
 services:
   vikunja:
-    image: vikunja/vikunja:2.4.0
+    image: vikunja/vikunja:2.8.0
     container_name: vikunja
     user: 0:0
     networks:
-      - default
       - web-net
     env_file: .env
     environment:

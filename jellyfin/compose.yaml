@@ -3,20 +3,27 @@ services:
     image: jellyfin/jellyfin
     container_name: jellyfin
     # Optional - specify the uid and gid you would like Jellyfin to use instead of root
-    user: uid:gid
+    # user: uid:gid
     # ports:
     #   - 8096:8096/tcp
     #   - 7359:7359/udp
+    networks:
+      web-net:
+    group_add:
+      - '993'
+    devices:
+      - /dev/dri/renderD128:/dev/dri/renderD128
     volumes:
-      - /path/to/config:/config
-      - /path/to/cache:/cache
+      - config:/config
+      - cache:/cache
       - type: bind
-        source: /path/to/media
+        source: /srv/media
         target: /media
-      - type: bind
-        source: /path/to/media2
-        target: /media2
         read_only: true
+      # - type: bind
+      #   source: /path/to/media2
+      #   target: /media2
+        # read_only: true
       # Optional - extra fonts to be used during transcoding with subtitle burn-in
       # - type: bind
       #   source: /path/to/fonts
@@ -29,3 +36,11 @@ services:
     # Optional - may be necessary for docker healthcheck to pass if running in host network mode
     # extra_hosts:
     #   - 'host.docker.internal:host-gateway'
+
+volumes:
+  config:
+  cache:
+
+networks:
+  web-net:
+    external: true

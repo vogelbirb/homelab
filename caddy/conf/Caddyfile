@@ -9,7 +9,7 @@
 }
 
 (lan_only) {
-	@not_lan not client_ip private_ranges
+	@not_lan not client_ip private_ranges 2600:1700:4fb1:e9a0::/60
 	abort @not_lan
 }
 
@@ -35,6 +35,7 @@ auth.matheuslp.com {
 # 
 
 cloud.matheuslp.com {
+	import lan_only
 	reverse_proxy nextcloud-aio-apache:11000
 }
 
@@ -54,12 +55,20 @@ aio.matheuslp.com {
 }
 
 immich.matheuslp.com {
+	import lan_only
 	reverse_proxy immich-server:2283
 }
 
 fmd.matheuslp.com {
 	import lan_only
 	reverse_proxy fmd:8080
+}
+
+jellyfin.matheuslp.com {
+	import lan_only
+	reverse_proxy jellyfin:8096 {
+		header_up X-Real-IP {remote_host}
+	}
 }
 
 vikunja.matheuslp.com {
@@ -79,6 +88,7 @@ vikunja.matheuslp.com {
 # }
 
 vault.matheuslp.com {
+	import lan_only
 	log {
 		level INFO
 		output file /data/access.log {
@@ -92,4 +102,19 @@ vault.matheuslp.com {
 	# import admin_redir
 
 	reverse_proxy vaultwarden:80
+}
+
+notes.matheuslp.com {
+	import lan_only
+
+	forward_auth authelia:9091 {
+		uri /api/authz/forward-auth
+		copy_headers Remote-User Remote-Groups Remote-Email Remote-Name
+	}
+
+	reverse_proxy https://obsidian:3001 {
+		transport http {
+			tls_insecure_skip_verify
+		}
+	}
 }

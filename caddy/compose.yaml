@@ -2,7 +2,7 @@ services:
   caddy:
     build: .
     container_name: caddy
-    restart: always
+    restart: unless-stopped
     cap_add:
       - NET_ADMIN
     # network_mode: host
